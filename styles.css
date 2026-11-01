@@ -362,3 +362,27 @@ input[type="range"]::-webkit-slider-thumb {
     .main-container { flex-direction:column; }
     .sidebar { width:100%; min-width:unset; max-height:45vh; border-right:none; border-bottom:1px solid #334155; }
 }
+
+/* ===== Competitor map (competitors.js) ===== */
+.comp-summary { margin-top:8px; font-size:0.8rem; color:#e2e8f0; }
+.comp-summary .comp-stat b { color:#f87171; font-size:1.05rem; }
+.comp-legend { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:0.7rem; color:#cbd5e1; }
+.comp-legend i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:middle; }
+.comp-list { max-height:240px; overflow-y:auto; margin-top:6px; }
+.comp-list:empty { display:none; }
+.comp-item { display:flex; align-items:center; gap:8px; padding:6px 4px; border-bottom:1px solid rgba(148,163,184,0.15); cursor:pointer; }
+.comp-item:hover { background:#1e3a5f; }
+.comp-num { flex:none; width:22px; height:22px; border-radius:50%; color:white; font-size:0.72rem; font-weight:700; display:flex; align-items:center; justify-content:center; border:2px solid white; }
+.comp-info { flex:1; min-width:0; }
+.comp-name { font-size:0.78rem; font-weight:600; color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.comp-name small { color:#f59e0b; font-weight:400; }
+.comp-meta { font-size:0.7rem; color:#94a3b8; }
+.comp-del { flex:none; background:none; border:none; color:#64748b; cursor:pointer; font-size:0.85rem; padding:2px 4px; }
+.comp-del:hover { color:#f87171; }
+.comp-toggles { display:flex; gap:12px; margin-top:8px; font-size:0.72rem; color:#94a3b8; }
+.comp-toggles label { display:flex; align-items:center; gap:4px; cursor:pointer; }
+.comp-marker span { display:flex; width:26px; height:26px; border-radius:50%; color:white; font:700 12px/1 sans-serif; align-items:center; justify-content:center; border:2.5px solid white; box-shadow:0 1px 5px rgba(0,0,0,0.6); }
+.comp-center { color:#dc2626; font-size:34px; line-height:34px; text-align:center; text-shadow:0 0 3px white, 0 0 3px white, 0 0 6px rgba(0,0,0,0.6); }
+.comp-radius-label { background:#dc2626; color:white; font:700 11px/20px sans-serif; text-align:center; border-radius:10px; }
+.leaflet-tooltip.comp-tip { background:rgba(15,23,42,0.85); color:white; border:none; font-size:11px; font-weight:600; padding:2px 6px; box-shadow:0 1px 3px rgba(0,0,0,0.5); }
+.leaflet-tooltip.comp-tip::before { display:none; }

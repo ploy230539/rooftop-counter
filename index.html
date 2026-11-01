@@ -149,6 +149,27 @@
                         </button>
                     </div>
 
+                    <!-- Competitor map (Google Places) -->
+                    <div class="panel">
+                        <h3>🧺 คู่แข่งร้านสะดวกซัก <span style="color:#f87171;font-size:0.7rem;font-weight:600;">รัศมี 1 กม. · Google</span></h3>
+                        <p class="panel-desc">ค้นหาสถานที่ก่อน (หมุดแดง = จุดที่สนใจ) ถ้าไม่มีหมุดจะใช้กลางจอ → ดึงร้านซักผ้าจาก Google Maps แสดงบนแผนที่พร้อมระยะทาง</p>
+                        <button id="btn-comp-search" class="btn btn-detect" style="background:#dc2626;border-color:#ef4444;">🔍 ค้นหาคู่แข่งรัศมี 1 กม.</button>
+                        <div id="comp-summary" class="comp-summary"></div>
+                        <div id="comp-list" class="comp-list"></div>
+                        <div class="comp-toggles">
+                            <label><input type="checkbox" id="comp-show-labels" checked> ป้ายชื่อ + ระยะ</label>
+                            <label><input type="checkbox" id="comp-show-service" checked> รวมร้านซักรีด</label>
+                        </div>
+                        <div class="tool-buttons" style="margin-top:6px">
+                            <button id="btn-comp-add" class="btn btn-manual-pin">📌 เพิ่มคู่แข่งเอง</button>
+                        </div>
+                        <div class="tool-row" id="comp-actions" style="margin-top:6px;display:none">
+                            <button id="btn-comp-copy" class="btn btn-outline-small">📋 คัดลอกรายชื่อ</button>
+                            <button id="btn-comp-clear" class="btn btn-outline-small">✕ ล้างคู่แข่ง</button>
+                        </div>
+                        <p class="panel-desc" style="margin-top:6px;font-size:0.72rem;color:#94a3b8;">* แนะนำสลับเป็น layer "Google ดาวเทียม" แล้วแคปจอ (Win+Shift+S) ไปวางในสไลด์ · ร้านที่ไม่ใช่คู่แข่งกด ✕ ตัดออกได้</p>
+                    </div>
+
                     <div class="panel">
                         <h3>🛰️ นับจาก Google Open Buildings <span style="color:#3b82f6;font-size:0.7rem;font-weight:600;">ครบสุด · ฟรี</span></h3>
                         <p class="panel-desc">ข้อมูลอาคาร AI ของ Google (ครบกว่า OSM ~19 เท่าในเขตชานเมือง) โหลดจากไฟล์ในแอป เร็วมาก<br>
@@ -328,6 +349,7 @@
     <script src="detector.js"></script>
     <script src="image-mode.js"></script>
     <script src="map-mode.js"></script>
+    <script src="competitors.js"></script>
 
     <!-- PWA Service Worker -->
     <script>

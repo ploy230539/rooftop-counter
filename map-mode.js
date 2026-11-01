@@ -397,6 +397,14 @@
         surveyStore = window.SurveyDB;   // default: local
         renderSurveyList();
         renderCloudAuth();               // switch to cloud + re-render if a session exists
+
+        // Small hook so other modules (competitors.js) can use the map
+        window.RC_MAP = {
+            getMap: () => map,
+            getSearchPin: () => searchPin,
+            showStatus,
+            deactivateAllModes: () => { deactivateAllModes(); cancelLeafletDraw(); }
+        };
     }
 
     // ========================
@@ -546,6 +554,8 @@
             areas: collectSurveyAreas(),
             points: collectSurveyPoints()
         };
+        const comp = window.RC_COMPETITORS && window.RC_COMPETITORS.export();
+        if (comp) rec.competitors = comp;
         try {
             await surveyStore.save(rec);
             document.getElementById('survey-label').value = '';
