@@ -398,3 +398,43 @@ input[type="range"]::-webkit-slider-thumb {
 .comp-memory { margin-top:8px; font-size:0.7rem; color:#94a3b8; }
 .comp-memory a { color:#f87171; }
 #btn-comp-save { margin-top:8px; background:linear-gradient(135deg,#7c3aed,#a78bfa); }
+
+/* ===== Village finder ===== */
+.vil-radius-row { display:flex; align-items:center; gap:6px; font-size:0.78rem; color:#cbd5e1; margin-top:4px; }
+.vil-radius-row label { font-weight:600; color:#94a3b8; }
+.vil-radius-row input { flex:1; min-width:0; padding:6px 8px; border:1px solid #475569; border-radius:6px; background:#0f172a; color:#e2e8f0; font-size:0.85rem; font-weight:600; }
+.vil-radius-row input:focus, .vil-filter:focus { outline:none; border-color:#22c55e; box-shadow:0 0 0 2px rgba(34,197,94,0.2); }
+.vil-presets { display:flex; gap:4px; margin-top:6px; }
+.vil-preset { flex:1; background:transparent; color:#94a3b8; border:1px solid #475569; border-radius:5px; padding:4px 0; font-size:0.72rem; cursor:pointer; }
+.vil-preset:hover { color:#e2e8f0; background:rgba(255,255,255,0.05); }
+.vil-preset.active { background:rgba(34,197,94,0.18); border-color:#22c55e; color:#4ade80; font-weight:700; }
+.vil-stat b { color:#4ade80; font-size:1.05rem; }
+.vil-filter { width:100%; margin-top:6px; padding:5px 8px; border:1px solid #475569; border-radius:6px; background:#0f172a; color:#e2e8f0; font-size:0.75rem; }
+.vil-marker span { display:flex; width:26px; height:26px; border-radius:6px; color:white; font:700 12px/1 sans-serif; align-items:center; justify-content:center; border:2.5px solid white; box-shadow:0 1px 5px rgba(0,0,0,0.6); }
+.vil-center { color:#16a34a; font-size:30px; line-height:30px; text-align:center; text-shadow:0 0 3px white, 0 0 3px white, 0 0 6px rgba(0,0,0,0.6); }
+.vil-radius-label { background:#16a34a; color:white; font:700 11px/20px sans-serif; text-align:center; border-radius:10px; }
+.leaflet-tooltip.vil-tip { background:rgba(20,83,45,0.88); color:white; border:none; font-size:11px; font-weight:600; padding:2px 6px; box-shadow:0 1px 3px rgba(0,0,0,0.5); }
+.leaflet-tooltip.vil-tip::before { display:none; }
+
+/* ===== Residences (dorm / apartment / condo) ===== */
+.res-list { max-height:320px; }
+.res-item { padding:6px 4px; border-bottom:1px solid rgba(148,163,184,0.15); cursor:pointer; }
+.res-item:hover { background:#1e3a5f; }
+.res-item.off { opacity:0.45; }
+.res-item.off .comp-name { text-decoration:line-through; }
+.res-row { display:flex; align-items:center; gap:8px; }
+.res-rooms { color:#38bdf8; }
+.res-note { font-size:0.64rem; color:#64748b; margin:2px 0 0 30px; }
+.res-inputs { display:flex; gap:8px; margin:3px 0 0 30px; font-size:0.68rem; color:#94a3b8; }
+.res-inputs label { display:flex; align-items:center; gap:4px; }
+.res-inputs input { width:62px; padding:2px 5px; border:1px solid #475569; border-radius:4px; background:#0f172a; color:#e2e8f0; font-size:0.72rem; }
+.res-inputs input:focus { outline:none; border-color:#0ea5e9; }
+.res-stat { font-size:0.76rem; }
+.res-stat b { font-size:1rem; }
+.res-total { margin-top:3px; font-size:0.8rem; color:#e2e8f0; }
+.res-total b { color:#38bdf8; font-size:1.1rem; }
+.res-marker span { display:flex; width:26px; height:26px; border-radius:4px 4px 4px 0; color:white; font:700 12px/1 sans-serif; align-items:center; justify-content:center; border:2.5px solid white; box-shadow:0 1px 5px rgba(0,0,0,0.6); }
+.res-center { color:#0284c7; font-size:30px; line-height:30px; text-align:center; text-shadow:0 0 3px white, 0 0 3px white, 0 0 6px rgba(0,0,0,0.6); }
+.res-radius-label { background:#0284c7; color:white; font:700 11px/20px sans-serif; text-align:center; border-radius:10px; }
+.leaflet-tooltip.res-tip { background:rgba(12,74,110,0.9); color:white; border:none; font-size:11px; font-weight:600; padding:2px 6px; box-shadow:0 1px 3px rgba(0,0,0,0.5); }
+.leaflet-tooltip.res-tip::before { display:none; }

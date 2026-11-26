@@ -558,6 +558,10 @@
         if (window.RC_COMPETITORS) window.RC_COMPETITORS.commit();
         const comp = window.RC_COMPETITORS && window.RC_COMPETITORS.export();
         if (comp) rec.competitors = comp;
+        const vil = window.RC_VILLAGES && window.RC_VILLAGES.export();
+        if (vil) rec.villages = vil;
+        const res = window.RC_RESIDENCES && window.RC_RESIDENCES.export();
+        if (res) rec.residences = res;
         try {
             await surveyStore.save(rec);
             document.getElementById('survey-label').value = '';
