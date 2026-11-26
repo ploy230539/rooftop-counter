@@ -554,6 +554,8 @@
             areas: collectSurveyAreas(),
             points: collectSurveyPoints()
         };
+        // กด save ทำเล = ยืนยันผลตรวจคู่แข่งด้วย → จำประเภทร้านไว้ แล้วแนบรายชื่อไปกับทำเล
+        if (window.RC_COMPETITORS) window.RC_COMPETITORS.commit();
         const comp = window.RC_COMPETITORS && window.RC_COMPETITORS.export();
         if (comp) rec.competitors = comp;
         try {

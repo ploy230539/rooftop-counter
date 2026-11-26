@@ -43,9 +43,17 @@ const CloudDB = (function () {
         if (!rec.id) { rec.id = uid(); rec.created_at = now; }
         rec.updated_at = now;
         if (!rec.created_by) { const u = await currentUser(); if (u) rec.created_by = u.email; }
-        const { error } = await c.from('surveys').upsert(rec);
-        if (error) throw error;
-        return rec;
+        // ถ้าตารางยังไม่มีคอลัมน์ใหม่ (เช่น competitors) ให้ตัดฟิลด์นั้นออกแล้วลองใหม่ — บันทึกส่วนที่เหลือได้
+        let row = Object.assign({}, rec);
+        for (let attempt = 0; attempt < 5; attempt++) {
+            const { error } = await c.from('surveys').upsert(row);
+            if (!error) return rec;
+            const m = /Could not find the '([^']+)' column/i.exec(error.message || '');
+            if (!m || !(m[1] in row)) throw error;
+            console.warn('cloud: column missing, saving without it →', m[1]);
+            delete row[m[1]];
+        }
+        throw new Error('บันทึกคลาวด์ไม่สำเร็จ');
     }
 
     async function list() {

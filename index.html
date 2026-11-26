@@ -155,9 +155,14 @@
                         <p class="panel-desc">ค้นหาสถานที่ก่อน (หมุดแดง = จุดที่สนใจ) ถ้าไม่มีหมุดจะใช้กลางจอ → ดึงร้านซักผ้าจาก Google Maps แสดงบนแผนที่พร้อมระยะทาง</p>
                         <button id="btn-comp-search" class="btn btn-detect" style="background:#dc2626;border-color:#ef4444;">🔍 ค้นหาคู่แข่งรัศมี 1 กม.</button>
                         <div id="comp-summary" class="comp-summary"></div>
+                        <div id="comp-review" style="display:none">
+                            <p class="panel-desc" style="margin:6px 0 2px">👀 ตรวจประเภททุกร้านในรายการ (เปลี่ยนที่ช่องเลือกขวามือ) แล้วกดบันทึก — ระบบจะจำไว้ใช้ครั้งหน้า</p>
+                        </div>
                         <div id="comp-list" class="comp-list"></div>
+                        <button id="btn-comp-save" class="btn btn-detect" style="display:none"></button>
                         <div class="comp-toggles">
                             <label><input type="checkbox" id="comp-show-labels" checked> ป้ายชื่อ + ระยะ</label>
+                            <label><input type="checkbox" id="comp-show-unknown" checked> รวมร้านไม่ระบุ</label>
                             <label><input type="checkbox" id="comp-show-service" checked> รวมร้านซักรีด</label>
                         </div>
                         <div class="tool-buttons" style="margin-top:6px">
@@ -167,7 +172,8 @@
                             <button id="btn-comp-copy" class="btn btn-outline-small">📋 คัดลอกรายชื่อ</button>
                             <button id="btn-comp-clear" class="btn btn-outline-small">✕ ล้างคู่แข่ง</button>
                         </div>
-                        <p class="panel-desc" style="margin-top:6px;font-size:0.72rem;color:#94a3b8;">* แนะนำสลับเป็น layer "Google ดาวเทียม" แล้วแคปจอ (Win+Shift+S) ไปวางในสไลด์ · ร้านที่ไม่ใช่คู่แข่งกด ✕ ตัดออกได้</p>
+                        <div id="comp-memory" class="comp-memory"></div>
+                        <p class="panel-desc" style="margin-top:6px;font-size:0.72rem;color:#94a3b8;">* แนะนำสลับเป็น layer "Google ดาวเทียม" แล้วแคปจอ (Win+Shift+S) ไปวางในสไลด์ · ร้านที่ตั้งเป็น "❌ ไม่ใช่คู่แข่ง" จะไม่ขึ้นแผนที่</p>
                     </div>
 
                     <div class="panel">
