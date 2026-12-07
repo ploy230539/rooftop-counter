@@ -438,3 +438,10 @@ input[type="range"]::-webkit-slider-thumb {
 .res-radius-label { background:#0284c7; color:white; font:700 11px/20px sans-serif; text-align:center; border-radius:10px; }
 .leaflet-tooltip.res-tip { background:rgba(12,74,110,0.9); color:white; border:none; font-size:11px; font-weight:600; padding:2px 6px; box-shadow:0 1px 3px rgba(0,0,0,0.5); }
 .leaflet-tooltip.res-tip::before { display:none; }
+
+/* ===== Yellow roads width control ===== */
+.road-width-ctl { display:flex; align-items:center; gap:8px; white-space:nowrap; background:rgba(15,23,42,0.92); color:#e2e8f0; padding:6px 10px; border-radius:8px; font-size:12px; box-shadow:0 1px 6px rgba(0,0,0,0.4); }
+.road-width-ctl input[type="range"] { width:120px; height:6px; background:#475569; }
+.road-width-ctl input[type="range"]::-webkit-slider-thumb { background:#facc15; border-color:#a16207; }
+.road-width-ctl #road-width-val { min-width:36px; text-align:right; color:#facc15; font-weight:700; }
+.road-swatch { display:inline-block; width:18px; height:6px; border-radius:3px; background:#facc15; border:1px solid #a16207; }

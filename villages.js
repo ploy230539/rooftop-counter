@@ -14,7 +14,9 @@
 
     // ---------- classification ----------
     const VILLAGE_STRONG_RE = /หมู่บ้าน|village|บ้านเดี่ยว|บ้านแฝด|ทาวน์โฮม|ทาวน์เฮ้าส์|ทาวน์เฮาส์|town\s*home|town\s*house|เคหะ|บ้านจัดสรร|โครงการบ้าน|ชุมชน/i;
-    const CONDO_RE = /คอนโด|condo|อพาร์ท|อพาร์ต|apartment|แมนชั่น|mansion|หอพัก|dorm|ทาวเวอร์|tower|เซอร์วิส|serviced/i;
+    const CONDO_RE = /คอนโด|condo|อพาร์ท|อพาร์ต|apartment|แมนชั่น|mansion|หอพัก|dorm|ทาวเวอร์|tower|เซอร์วิส|serviced|residence|เรสซิเด|suites?\b|สวีท|place\b|เพลส|building|อาคาร|ตึก|court\b|คอร์ท|เฮาส์|เฮ้าส์|house\b/i;
+    // บริษัท/บริการ — ไม่ใช่หมู่บ้าน แม้ชื่อมีคำว่าหมู่บ้านจัดสรร
+    const COMPANY_RE = /บริษัท|บจก|จำกัด|company|limited|co\.,?\s*ltd|ตรวจบ้าน|รับบริหาร|นิติบุคคล|นายหน้า|consult|international|อินเตอร์เนชั่นแนล|property/i;
     const VILLAGE_WEAK_RE = /โครงการ|home|ville|วิลล์|วิลเลจ|park|พาร์ค|garden|การ์เด้น|นิเวศน์|ซิตี้|city|estate|เอสเตท|ลดาวัลย์|ชัยพฤกษ์|มัณฑนา|เศรษฐสิริ|สราญสิริ|บุราสิริ|พฤกษา|ศุภาลัย|แลนด์|เพอร์เฟค|perfect|พลีโน่|pleno|อินดี้|indy|บ้านกลาง|baan|โกลเด้น|golden|คาซ่า|casa|ไลโอ|lio|แกรนด์|grand|นันทวัน|ภัสสร|พฤกษ์/i;
     const NOT_VILLAGE_RE = /สำนักงานขาย|sales\s*office|ร้าน|ตลาด|โรงเรียน|วัด|คลินิก|โรงพยาบาล|ป้อม|ปั๊ม|7-?eleven|เซเว่น|ซูเปอร์|มาร์ท|mart|cafe|คาเฟ่|ป้ายรถ|bus\s*stop/i;
     const NOT_TYPES = ['restaurant', 'cafe', 'food', 'store', 'shopping_mall', 'supermarket', 'school', 'hospital',
@@ -32,11 +34,12 @@
         const n = name || '', t = types || [];
         const strong = VILLAGE_STRONG_RE.test(n);
         const startsVillage = /^\s*(หมู่บ้าน|ชุมชน|village)/i.test(n);   // ขึ้นต้นแบบนี้ = หมู่บ้านแน่ๆ แม้มีคำว่า วัด/ตลาด
+        if (COMPANY_RE.test(n)) return 'other';
         if (NOT_VILLAGE_RE.test(n) && !startsVillage) return 'other';
         if (t.some(x => NOT_TYPES.includes(x)) && !startsVillage) return 'other';
         if (strong) return 'village';
         if (CONDO_RE.test(n) || t.some(x => CONDO_TYPES.includes(x))) return 'condo';
-        if (t.includes('housing_complex')) return 'village';
+        // Google ติด type housing_complex ให้ตึกเล็ก/บ้านเลขที่เยอะมาก → นับเป็นหมู่บ้านเฉพาะเมื่อชื่อบอกด้วย
         if (VILLAGE_WEAK_RE.test(n)) return 'village';
         return 'other';
     }

@@ -1,5 +1,5 @@
 // Service Worker — Rooftop Counter PWA
-const CACHE_NAME = 'rooftop-v38';
+const CACHE_NAME = 'rooftop-v39';
 const ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const ASSETS = [
   './competitors.js',
   './villages.js',
   './residences.js',
+  './roads.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png'

@@ -423,6 +423,7 @@
                 layerControl.addBaseLayer(gRoad, '🗺️ Google ถนน');
                 layerControl.addBaseLayer(gSat, '🛰️ Google ดาวเทียม');
                 layerControl.addBaseLayer(gHybrid, '🛰️ Google (มีป้ายชื่อ)');
+                if (window.RC_ROADS) window.RC_ROADS.init(map, layerControl);   // ถนนสีเหลือง ปรับขนาดได้ (roads.js)
                 googleReady = true;
                 showStatus('☑️ เชื่อม Google Maps แล้ว — เลือก layer Google ได้มุมซ้ายบน');
             } catch (e) { console.error('Google layers error', e); }

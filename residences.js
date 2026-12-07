@@ -28,8 +28,18 @@
     const NOT_TYPES = ['restaurant', 'cafe', 'food', 'store', 'school', 'hospital', 'bank', 'gas_station',
         'laundry', 'beauty_salon', 'gym', 'real_estate_agency', 'hotel', 'resort_hotel', 'hostel', 'parking'];
 
+    // บริษัท/บริการ — ไม่ใช่ที่พักแน่นอน แม้ชื่อมีคำว่าคอนโด
+    const COMPANY_RE = /บริษัท|บจก|จำกัด|company|limited|co\.,?\s*ltd|ตรวจบ้าน|รับบริหาร|รับฝาก|นายหน้า|agency|consult/i;
+    // ประกาศปล่อยเช่ารายห้อง (Airbnb ฯลฯ) — ไม่ใช่ชื่อโครงการ
+    const LISTING_RE = /bed\s*rooms?|\d\s*br\b|ห้องนอน|w\/|\bnear\b|spacious|luxur|cozy|cosy|\bview\b|walk\s*to|\bmins?\b|minutes?|\bpool\b|for\s*rent|ให้เช่า|ปล่อยเช่า|ขายดาวน์/i;
+    const PLUS_CODE_RE = /^[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}\b/i;
+    const GENERIC_RE = /^\s*(คอนโด|คอนโดมิเนียม|อพาร์ทเมนท์|อพาร์ตเมนต์|อพาร์ทเม้นท์|หอพัก|ห้องพัก|ห้องเช่า|condo|condominium|apartment|dormitory)\s*$/i;
+    const onlyForeign = n => /[぀-ヿ㐀-鿿가-힯]/.test(n) && !/[฀-๿A-Za-z]/.test(n);
+
     function classify(name, types) {
         const n = name || '', t = types || [];
+        if (COMPANY_RE.test(n) || LISTING_RE.test(n) || PLUS_CODE_RE.test(n) || GENERIC_RE.test(n) || onlyForeign(n)) return 'not';
+        if (/^\s*(หมู่บ้าน|ชุมชน)|ทาวน์โฮม|ทาวน์เฮ้าส์|ทาวน์เฮาส์|บ้านเดี่ยว|town\s*home/i.test(n)) return 'not';   // หมู่บ้าน → อยู่ในแผงหมู่บ้าน
         if (NOT_RE.test(n) && !DORM_RE.test(n) && !CONDO_RE.test(n)) return 'not';
         if (t.some(x => NOT_TYPES.includes(x)) && !DORM_RE.test(n) && !CONDO_RE.test(n) && !APT_RE.test(n)) return 'not';
         if (DORM_RE.test(n)) return 'dorm';
@@ -161,19 +171,26 @@
     }
 
     // ---------- OSM: รูปอาคาร / จำนวนชั้น / จำนวนห้อง ----------
+    // เซิร์ฟเวอร์ OSM มักเต็มชั่วคราว → ลองหลายเซิร์ฟเวอร์ วน 3 รอบ เว้นช่วงห่างขึ้นเรื่อยๆ
+    const OVERPASS_EPS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter',
+        'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
     async function overpass(query) {
-        const eps = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter',
-            'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
         let last;
-        for (const ep of eps) {
-            try {
-                const res = await withTimeout(() => fetch(ep, {
-                    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: 'data=' + encodeURIComponent(query)
-                }), 30000);
-                if (!res.ok) { last = new Error('HTTP ' + res.status); continue; }
-                return (await res.json()).elements || [];
-            } catch (e) { last = e; }
+        for (let round = 0; round < 3; round++) {
+            if (round) await sleep(round * 4000);
+            for (const ep of OVERPASS_EPS) {
+                try {
+                    const res = await withTimeout(() => fetch(ep, {
+                        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: 'data=' + encodeURIComponent(query)
+                    }), 30000);
+                    if (!res.ok) { last = new Error('HTTP ' + res.status); continue; }
+                    const text = await res.text();
+                    if (text.trim()[0] !== '{') { last = new Error('ตอบกลับไม่ใช่ข้อมูล (เซิร์ฟเวอร์ขัดข้อง)'); continue; }
+                    return JSON.parse(text).elements || [];
+                } catch (e) { last = e; }
+            }
         }
         throw last || new Error('Overpass ไม่ตอบ');
     }
@@ -221,23 +238,35 @@
             .sort((a, b) => (a.d - a.b.area / 50) - (b.d - b.b.area / 50));
         return near.length ? near[0].b : null;
     }
+    // ดึงทีละชุด 25 โครงการ — query เล็กลง เซิร์ฟเวอร์รับง่ายขึ้น และชุดที่สำเร็จแสดงผลได้เลย
     async function enrichOSM(list) {
         const targets = list.filter(i => !i.osmChecked);
         if (!targets.length) return;
         osmBusy = true;
-        renderSummary();
-        try {
-            const parts = targets.map(i => `way["building"](around:45,${i.latlng.lat.toFixed(6)},${i.latlng.lng.toFixed(6)});` +
-                `relation["building"](around:45,${i.latlng.lat.toFixed(6)},${i.latlng.lng.toFixed(6)});`).join('');
-            const els = await overpass(`[out:json][timeout:40];(${parts});out tags geom;`);
-            const blds = els.map(buildingFromEl).filter(Boolean);
-            targets.forEach(it => { it.osm = matchBuilding(it, blds); it.osmChecked = true; });
-        } catch (e) {
-            console.warn('residences: OSM failed', e);
-            status('⚠️ ดึงข้อมูลอาคารจาก OSM ไม่ได้ — กรอกจำนวนชั้น/ห้องเองได้ หรือลองค้นใหม่ใน 1-2 นาที');
-        } finally {
-            osmBusy = false;
+        targets.forEach(i => { i.osmFailed = false; });
+        render(false);
+        let failed = 0;
+        for (let k = 0; k < targets.length; k += 25) {
+            const chunk = targets.slice(k, k + 25);
+            try {
+                const parts = chunk.map(i => `way["building"](around:45,${i.latlng.lat.toFixed(6)},${i.latlng.lng.toFixed(6)});` +
+                    `relation["building"](around:45,${i.latlng.lat.toFixed(6)},${i.latlng.lng.toFixed(6)});`).join('');
+                const els = await overpass(`[out:json][timeout:40];(${parts});out tags geom;`);
+                const blds = els.map(buildingFromEl).filter(Boolean);
+                chunk.forEach(it => { it.osm = matchBuilding(it, blds); it.osmChecked = true; });
+            } catch (e) {
+                console.warn('residences: OSM failed', e);
+                chunk.forEach(it => { it.osmFailed = true; });
+                failed += chunk.length;
+            }
+            render(false);
         }
+        osmBusy = false;
+        if (failed) status(`⚠️ เซิร์ฟเวอร์ OSM ไม่ว่าง — ดึงข้อมูลอาคารไม่ได้ ${failed} โครงการ · กด "🔄 ลองดึงข้อมูลอาคารอีกครั้ง" หรือกรอกเอง`);
+    }
+    function retryOSM() {
+        if (osmBusy) return;
+        enrichOSM(items.filter(i => i.cat !== 'not')).then(() => render(false));
     }
 
     // ---------- จำนวนห้อง ----------
@@ -261,6 +290,7 @@
         }
         if (it.osm && it.osm.area) return { rooms: null, src: null, note: `พื้นที่อาคาร ${fmtN(Math.round(it.osm.area))} ตร.ม. — ใส่จำนวนชั้นเพื่อประเมิน` };
         if (osmBusy && !it.osmChecked) return { rooms: null, src: null, note: '⏳ กำลังหาข้อมูลอาคาร...' };
+        if (it.osmFailed) return { rooms: null, src: null, note: '⚠️ ดึงข้อมูลอาคาร OSM ไม่สำเร็จ (เซิร์ฟเวอร์ไม่ว่าง) — ลองใหม่ หรือกรอกเอง' };
         return { rooms: null, src: null, note: 'ไม่พบรูปอาคารใน OSM — กรอกจำนวนห้องเอง' };
     }
     function roomsText(r) {
@@ -296,7 +326,14 @@
                 const m = mem[p.id];
                 byId.set(p.id, Object.assign(p, { dist: d, autoCat: auto, cat: m && m.cat ? m.cat : auto, osm: null, osmChecked: false }));
             });
-            raw = [...byId.values()].sort((a, b) => a.dist - b.dist);
+            // ชื่อซ้ำ (เช่น "Sutti Mansion II" กับ "Sutti mansion2") ห่างกัน < 200 ม. = โครงการเดียวกัน
+            const norm = s => String(s || '').toLowerCase().replace(/\biii\b/g, '3').replace(/\bii\b/g, '2')
+                .replace(/^(the|เดอะ|ดิ)\s*/, '').replace(/[\s\-_.,()'"’]/g, '');
+            const kept = [];
+            [...byId.values()].sort((a, b) => a.dist - b.dist).forEach(p => {
+                if (!kept.some(k => norm(k.name) === norm(p.name) && k.latlng.distanceTo(p.latlng) < 200)) kept.push(p);
+            });
+            raw = kept;
             searchedRadius = r;
             applyRadius(true);
             const n = items.filter(i => i.cat !== 'not').length;
@@ -304,7 +341,10 @@
             await enrichOSM(raw.filter(i => i.cat !== 'not'));
             render(false);
             const withRooms = items.filter(i => i.cat !== 'not' && roomsOf(i).rooms).length;
-            status(`🏢 ${n} โครงการ · มีตัวเลขห้อง ${withRooms} แห่ง${n - withRooms ? ` · อีก ${n - withRooms} แห่งให้กรอกชั้นหรือห้องเอง` : ''}`);
+            const osmFail = items.filter(i => i.cat !== 'not' && i.osmFailed).length;
+            status(osmFail
+                ? `🏢 ${n} โครงการ · ⚠️ เซิร์ฟเวอร์ OSM ไม่ว่าง ดึงข้อมูลอาคารไม่ได้ ${osmFail} แห่ง — กด "🔄 ลองดึงข้อมูลอาคารอีกครั้ง" หรือกรอกเอง`
+                : `🏢 ${n} โครงการ · มีตัวเลขห้อง ${withRooms} แห่ง${n - withRooms ? ` · อีก ${n - withRooms} แห่งให้กรอกชั้นหรือห้องเอง` : ''}`);
         } catch (e) {
             let msg;
             if (e.message === 'NO_GOOGLE') msg = '⚠️ Google Maps ยังโหลดไม่เสร็จ — รอสักครู่แล้วลองใหม่';
@@ -381,7 +421,10 @@
         el.innerHTML = `
             <div class="res-stat">${['dorm', 'apartment', 'condo'].map(line).filter(Boolean).join(' · ') || 'ไม่มีที่พักในรายการ'}</div>
             <div class="res-total">🚪 รวม <b>${fmtN(sum(act))}</b> ห้อง จาก ${known.length}/${act.length} โครงการ${est ? ` <span style="color:#94a3b8">(≈ ประเมิน ${est})</span>` : ''}</div>
-            <div style="color:#94a3b8;font-size:0.7rem">รัศมี ${fmtR(radius)}${osmBusy ? ' · ⏳ กำลังดึงข้อมูลอาคาร OSM...' : ''}${act.length - known.length ? ` · ยังไม่มีตัวเลข ${act.length - known.length} แห่ง` : ''}</div>`;
+            <div style="color:#94a3b8;font-size:0.7rem">รัศมี ${fmtR(radius)}${osmBusy ? ' · ⏳ กำลังดึงข้อมูลอาคาร OSM...' : ''}${act.length - known.length ? ` · ยังไม่มีตัวเลข ${act.length - known.length} แห่ง` : ''}</div>
+            ${!osmBusy && act.some(i => i.osmFailed) ? `<button id="btn-res-retry" class="btn btn-outline-small" style="margin-top:6px">🔄 ลองดึงข้อมูลอาคารอีกครั้ง (${act.filter(i => i.osmFailed).length} โครงการ)</button>` : ''}`;
+        const rb = $('btn-res-retry');
+        if (rb) rb.addEventListener('click', retryOSM);
     }
 
     function renderList() {
